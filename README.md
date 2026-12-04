@@ -4,7 +4,7 @@
 
 Цель — проверить, какие сведения о репозитории, коммите и запуске CI доступны непосредственно из образа и сохраняются в SBOM/отчётах Syft, Grype и Trivy после публикации в GHCR.
 
-**Статус:** [реальный прогон 4 декабря 2026 успешно завершён](https://github.com/mfominov/docker-image-traceability/actions/runs/47294920191). Все 12 лейблов извлечены из Syft JSON/CycloneDX, Grype JSON и Trivy JSON/CycloneDX/SPDX. В Syft SPDX извлечено 0/12. Файловые слои, runtime config без Labels и состав пакетов совпали. [Результаты и digest образов](docs/experiment-result.md); [скачать сырые отчёты](https://github.com/mfominov/docker-image-traceability/actions/runs/47294920191/artifacts/15820474032).
+**Статус:** runtime переведён на обычный `node:22.22.0-bookworm-slim`; выполняется повторная проверка. [Предыдущие результаты](docs/experiment-result.md) относятся к прежнему runtime.
 
 ## Почему это нужно
 
@@ -16,12 +16,11 @@
 
 ## Как устроен эксперимент
 
-1. `experiment.yml` использует локальный каталог `app/`, запускает ESLint и unit tests, один раз собирает distroless-приложение для `linux/amd64` и сохраняет Docker archive с контрольной суммой.
-2. Два отдельных reusable pipeline — `without-labels.yml` и `with-labels.yml` — получают один и тот же архив и переупаковывают его через разные targets общего Dockerfile.
-3. Каждый pipeline публикует свой образ в GHCR. Теги содержат `run_id` и `run_attempt`; последующие операции используют полученный registry digest.
-4. Образ скачивается из GHCR по digest. Из него сохраняются конфигурация, manifest и архив; запускается smoke-проверка `/health`.
-5. Syft генерирует native SBOM, CycloneDX и SPDX; Grype сканирует образ и отдельно Syft SBOM; Trivy создаёт vulnerability JSON, CycloneDX и SPDX.
-6. Проверяющий скрипт открывает исходные JSON, извлекает лейблы и формирует сравнение. Сырые отчёты сканеров не обогащаются данными из CI.
+1. Два отдельных reusable pipeline — `without-labels.yml` и `with-labels.yml` — получают один и тот же архив и переупаковывают его через разные targets общего Dockerfile.
+2. Каждый pipeline публикует свой образ в GHCR. Теги содержат `run_id` и `run_attempt`; последующие операции используют полученный registry digest.
+3. Образ скачивается из GHCR по digest. Из него сохраняются конфигурация, manifest и архив; запускается smoke-проверка `/health`.
+4. Syft генерирует native SBOM, CycloneDX и SPDX; Grype сканирует образ и отдельно Syft SBOM; Trivy создаёт vulnerability JSON, CycloneDX и SPDX.
+5. Проверяющий скрипт открывает исходные JSON, извлекает лейблы и формирует сравнение. Сырые отчёты сканеров не обогащаются данными из CI.
 
 Общая реализация `_variant.yml` гарантирует одинаковые команды и версии инструментов в обоих pipeline. Разница заключена в target `with-labels` и его build arguments.
 
@@ -114,7 +113,7 @@ OCI-ключи используются как image config labels (`Dockerfile 
 
 ## Воспроизводимость и ограничения
 
-Код в `app/` скопирован из upstream revision `e6545cc306f4dc3ed03c69ec366a91931c8737b2`; эта ссылка нужна для атрибуции, загрузки upstream во время CI нет. Текущая версия исходников приложения определяется commit SHA этого репозитория. Контрольные суммы локальных файлов сохраняются в `application-sources-sha256.txt`. Node builder и distroless runtime разрешаются в digest один раз для общего base; эти ссылки сохраняются в `build-inputs.json`. Внутри одного A/B-прогона база идентична. Повторный запуск в другую дату может получить обновлённый distroless runtime и базы CVE: побитовая воспроизводимость между датами не заявляется.
+Код в `app/` скопирован из upstream revision `e6545cc306f4dc3ed03c69ec366a91931c8737b2`; эта ссылка нужна для атрибуции, загрузки upstream во время CI нет. Текущая версия исходников приложения определяется commit SHA этого репозитория. Контрольные суммы локальных файлов сохраняются в `application-sources-sha256.txt`. Node builder и runtime на `node:22.22.0-bookworm-slim` разрешаются в digest один раз для общего base; эти ссылки сохраняются в `build-inputs.json`. Внутри одного A/B-прогона база идентична. Повторный запуск в другую дату может получить обновлённый Node.js runtime и базы CVE: побитовая воспроизводимость между датами не заявляется.
 
 Syft `1.57.2`, Grype `0.122.1`, Trivy `0.77.0` закреплены по версиям; каждый job запускает сканеры по локальному image ID после pull и сохраняет digest контейнера инструмента. GitHub Actions закреплены на полных commit SHA.
 
@@ -130,7 +129,7 @@ bash -n scripts/prepare.sh scripts/variant.sh scripts/scan.sh
 yamllint -d '{extends: relaxed, rules: {line-length: disable}}' .github/workflows
 ```
 
-Тестовые fixtures синтетические и проверяют только логику анализатора. Они не заменяют реальный запуск Docker и сканеров. Скрипты запускаются через Bash 4+; CI использует Ubuntu 24.04. Нужны Docker с Buildx, Git, jq, Python 3 и доступ к GitHub, GHCR, Docker Hub, GCR и базам CVE. Локальный `variant.sh` также публикует образы; для проверки без публикации достаточно приведённых команд тестирования.
+Тестовые fixtures синтетические и проверяют только логику анализатора. Они не заменяют реальный запуск Docker и сканеров. Скрипты запускаются через Bash 4+; CI использует Ubuntu 24.04. Нужны Docker с Buildx, Git, jq, Python 3 и доступ к GitHub, GHCR, Docker Hub и базам CVE. Локальный `variant.sh` также публикует образы; для проверки без публикации достаточно приведённых команд тестирования.
 
 ## Ссылки
 

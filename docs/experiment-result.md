@@ -1,4 +1,6 @@
-# Результат реального прогона — 4 декабря 2026
+# Предыдущий результат — runtime distroless
+
+Текущая сборка переведена на `node:22.22.0-bookworm-slim`. Результат ниже относится к предыдущей версии; после повторного прогона сводка будет обновлена.
 
 Эксперимент [успешно выполнен в GitHub Actions](https://github.com/mfominov/docker-image-traceability/actions/runs/47294920191), attempt 1. Проверенный commit: `a6ca231effecc952fbece1e5c7040ad484bb3335`.
 

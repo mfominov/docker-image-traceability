@@ -39,7 +39,7 @@ docker save "$config_id" -o "$out/image.tar"
 cp reports/base/inputs.json "$out/build-inputs.json"
 cp reports/base/app.tar.sha256 "$out/base-archive-sha256.txt"
 cp reports/base/application-sources-sha256.txt "$out/application-sources-sha256.txt"
-docker run --rm --platform linux/amd64 --entrypoint /nodejs/bin/node "$reference" \
+docker run --rm --platform linux/amd64 --entrypoint /usr/local/bin/node "$reference" \
   -e 'const {createApp}=require("/app/server.js");const s=createApp().listen(0,"127.0.0.1",async()=>{try{const r=await fetch(`http://127.0.0.1:${s.address().port}/health`);const b=await r.json();if(r.status!==200||b.status!=="ok"||b.stack!=="express")throw Error(JSON.stringify(b));console.log(JSON.stringify(b));}catch(e){console.error(e);process.exitCode=1;}finally{s.close();}});' \
   > "$out/smoke.json"
 jq -n --arg source "$source_url" --arg revision "$GITHUB_SHA" --arg created "$created" \

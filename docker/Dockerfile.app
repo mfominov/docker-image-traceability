@@ -1,7 +1,7 @@
 # Based on ex-devops-team/distroless apps/nodejs/Dockerfile.distroless-dynamic.
 # Modified: base references are supplied by digest; context is the bundled app/ directory.
 ARG BUILDER_IMAGE=node:22.22.0-bookworm
-ARG RUNTIME_IMAGE=gcr.io/distroless/nodejs22-debian12:nonroot
+ARG RUNTIME_IMAGE=node:22.22.0-bookworm-slim
 FROM ${BUILDER_IMAGE} AS quality
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -16,5 +16,6 @@ FROM ${RUNTIME_IMAGE}
 WORKDIR /app
 COPY --from=production /app/package.json /app/package-lock.json /app/server.js ./
 COPY --from=production /app/node_modules ./node_modules
+USER node
 EXPOSE 8080
-CMD ["server.js"]
+CMD ["node", "server.js"]

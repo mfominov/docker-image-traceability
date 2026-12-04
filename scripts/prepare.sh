@@ -5,11 +5,11 @@ mkdir -p reports/base
 upstream_revision=e6545cc306f4dc3ed03c69ec366a91931c8737b2
 sha256sum app/server.js app/package.json app/package-lock.json app/server.test.js \
   app/eslint.config.js app/.dockerignore > reports/base/application-sources-sha256.txt
-for spec in 'node:22.22.0-bookworm' 'gcr.io/distroless/nodejs22-debian12:nonroot'; do
+for spec in 'node:22.22.0-bookworm' 'node:22.22.0-bookworm-slim'; do
   docker pull --platform linux/amd64 "$spec"
 done
 builder=$(docker image inspect node:22.22.0-bookworm --format '{{index .RepoDigests 0}}')
-runtime=$(docker image inspect gcr.io/distroless/nodejs22-debian12:nonroot --format '{{index .RepoDigests 0}}')
+runtime=$(docker image inspect node:22.22.0-bookworm-slim --format '{{index .RepoDigests 0}}')
 docker build --platform linux/amd64 --provenance=false --sbom=false \
   --build-arg "BUILDER_IMAGE=$builder" --build-arg "RUNTIME_IMAGE=$runtime" \
   -f docker/Dockerfile.app -t traceability-app:experiment app
