@@ -6,8 +6,8 @@ Runtime — обычный `node:22.22.0-bookworm-slim`. Код приложен
 ## Как работает
 
 1. Два pipeline — [with-labels.yml](.github/workflows/with-labels.yml) и [without-labels.yml](.github/workflows/without-labels.yml) — собирают разные targets одного [Dockerfile](docker/Dockerfile).
-2. Отдельный шаг **Push image to GHCR** публикует образ и фиксирует его registry digest.
-3. Затем три отдельных шага запускают Syft, Grype и Trivy. Каждый инструмент сам скачивает образ из GHCR по одному и тому же digest и выводит лейблы из своего JSON через `cat | jq`.
+2. Job **Build + Push** собирает образ, публикует его в GHCR и передаёт registry digest через job output.
+3. После него параллельно запускаются три независимых job: **Syft**, **Grype**, **Trivy**. У каждого собственный раннер; инструмент скачивает образ из GHCR по полученному digest и выводит лейблы из своего JSON через `cat | jq`.
 
 В общем workflow [_image.yml](.github/workflows/_image.yml) Syft и Grype используют источник `registry:`, Trivy — `--image-src remote`. Общего Docker archive и `docker save` нет. Сканерам передаётся Docker config после login в GHCR; локальный Docker socket им не подключается.
 
@@ -19,14 +19,16 @@ Runtime — обычный `node:22.22.0-bookworm-slim`. Код приложен
 
 ## Где смотреть
 
-В GitHub Actions открыть нужный pipeline. После **Build image** и **Push image to GHCR** идут отдельные шаги:
+В GitHub Actions открыть нужный pipeline. На графе будут четыре job:
 
-- **Syft - pull from GHCR and show labels**;
-- **Grype - pull from GHCR and show labels**;
-- **Trivy - pull from GHCR and show labels**.
+- **Build + Push** — сборка и публикация;
+- **Syft** — SBOM и вывод лейблов;
+- **Grype** — vulnerability report и вывод лейблов;
+- **Trivy** — SBOM и вывод лейблов.
 
-Каждый шаг содержит вызов инструмента для удалённого образа и `cat | jq` по его отчёту.
-Сырые файлы доступны в artifact `reports-with-labels` или `reports-without-labels`.
+Каждый сканер зависит только от **Build + Push**. Его ошибка не блокирует остальные сканеры.
+Внутри scanner job открыть шаг **pull from GHCR and show labels** с названием инструмента.
+Сырые файлы сохраняются отдельно: `reports-<variant>-syft`, `reports-<variant>-grype`, `reports-<variant>-trivy`, где variant — `with-labels` или `without-labels`.
 
 Те же команды после скачивания artifact:
 

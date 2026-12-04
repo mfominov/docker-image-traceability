@@ -9,9 +9,12 @@ permissions:
   contents: read
   packages: write
 jobs:
-  image:
+  build:
+    name: Build + Push
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      image_ref: ${{ steps.push.outputs.image_ref }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -34,26 +37,84 @@ jobs:
             -t "$image" .
           echo "IMAGE=$image" >> "$GITHUB_ENV"
       - name: Push image to GHCR
+        id: push
         run: |
           docker push "$IMAGE"
           image_ref=$(docker image inspect "$IMAGE" --format '{{index .RepoDigests 0}}')
-          echo "IMAGE_REF=$image_ref" >> "$GITHUB_ENV"
-          mkdir -p reports
-          printf '%s\n' "$image_ref" > reports/image.txt
+          echo "image_ref=$image_ref" >> "$GITHUB_OUTPUT"
+  syft:
+    name: Syft
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      IMAGE_REF: ${{ needs.build.outputs.image_ref }}
+    steps:
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Syft - pull from GHCR and show labels
         run: |
+          mkdir -p reports
+          printf '%s\n' "$IMAGE_REF" > reports/image.txt
           docker run --rm \
             -v "${DOCKER_CONFIG:-$HOME/.docker}:/docker:ro" -e DOCKER_CONFIG=/docker \
             anchore/syft:v1.57.2 scan "registry:$IMAGE_REF" -o syft-json > reports/syft.sbom.json
           cat reports/syft.sbom.json | jq '.source.metadata.labels // {}'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: reports-${{ inputs.variant }}-syft
+          path: reports/
+          retention-days: 90
+          if-no-files-found: error
+  grype:
+    name: Grype
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      IMAGE_REF: ${{ needs.build.outputs.image_ref }}
+    steps:
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Grype - pull from GHCR and show labels
         run: |
+          mkdir -p reports
+          printf '%s\n' "$IMAGE_REF" > reports/image.txt
           docker run --rm \
             -v "${DOCKER_CONFIG:-$HOME/.docker}:/docker:ro" -e DOCKER_CONFIG=/docker \
             anchore/grype:v0.122.1 "registry:$IMAGE_REF" -o json > reports/grype.json
           cat reports/grype.json | jq '.source.target.labels // {}'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: reports-${{ inputs.variant }}-grype
+          path: reports/
+          retention-days: 90
+          if-no-files-found: error
+  trivy:
+    name: Trivy
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      IMAGE_REF: ${{ needs.build.outputs.image_ref }}
+    steps:
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Trivy - pull from GHCR and show labels
         run: |
+          mkdir -p reports
+          printf '%s\n' "$IMAGE_REF" > reports/image.txt
           docker run --rm \
             -v "${DOCKER_CONFIG:-$HOME/.docker}:/docker:ro" -e DOCKER_CONFIG=/docker \
             aquasec/trivy:0.77.0 image --image-src remote "$IMAGE_REF" \
@@ -63,7 +124,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
-          name: reports-${{ inputs.variant }}
+          name: reports-${{ inputs.variant }}-trivy
           path: reports/
           retention-days: 90
           if-no-files-found: error
