@@ -1,0 +1,11 @@
+name: Pipeline with labels
+on:
+  workflow_call:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish-and-scan:
+    uses: ./.github/workflows/_variant.yml
+    with:
+      variant: with-labels
