@@ -1,10 +1,12 @@
 # Результат реального прогона — 4 декабря 2026
 
-Эксперимент [успешно выполнен в GitHub Actions](https://github.com/mfominov/docker-image-traceability/actions/runs/47293849235), attempt 1. Проверенный commit: `6dd2f6e91a9bdfb48d06ddc472cd252b8ceba32d`.
+Эксперимент [успешно выполнен в GitHub Actions](https://github.com/mfominov/docker-image-traceability/actions/runs/47294920191), attempt 1. Проверенный commit: `a6ca231effecc952fbece1e5c7040ad484bb3335`.
+
+Проверена версия, в которой весь исходный код Node.js-приложения, package-lock.json, ESLint и unit tests включены в `app/`. CI собирает приложение из этого репозитория и не скачивает соседний репозиторий. Поля `upstream.*` обозначают только историческое происхождение скопированного примера; текущий код определяется source/revision этого репозитория.
 
 Инструменты: Syft 1.57.2, Grype 0.122.1, Trivy 0.77.0. Обе ветки сборки и итоговая проверка завершились успешно.
 
-[Сырые SBOM, vulnerability reports, конфигурации образов и comparison.md — artifact traceability-comparison](https://github.com/mfominov/docker-image-traceability/actions/runs/47293849235/artifacts/15820757500). Размер ZIP: 1 578 993 байт; SHA-256 ZIP из журнала загрузки: `45f78f370b6498d4e7c0336e8d328b462b0299a75f7f96629c6c3de12509cd65`. Срок хранения artifact — 90 дней; эта сводка сохранена в Git.
+[Сырые SBOM, vulnerability reports, конфигурации образов, контрольные суммы файлов app/ и comparison.md — artifact traceability-comparison](https://github.com/mfominov/docker-image-traceability/actions/runs/47294920191/artifacts/15820474032). Размер ZIP: 1 580 211 байт; SHA-256 ZIP из журнала загрузки: `d79a01b544c7f1301782c9ed2ca92b44afb7318e9b02741df5116cca5ec6b1a3`. Срок хранения artifact — 90 дней; эта сводка сохранена в Git.
 
 Ниже — содержимое автоматически сформированного comparison.md из журнала job comparison, без временных префиксов GitHub. Таблица отражает извлечённые значения, а не только наличие ключей. Все 12 проверок A/B прошли. Syft SPDX показал 0 из 12 лейблов, поэтому нельзя переносить вывод о сохранении метаданных на любой формат SBOM.
 
@@ -42,16 +44,16 @@
 | Вопрос | Без лейблов: поле в конфигурации | С лейблами: извлечённое значение |
 |---|---|---|
 | Где рецепт сборки? | отсутствует | https://github.com/mfominov/docker-image-traceability |
-| Какой коммит рецепта? | отсутствует | 6dd2f6e91a9bdfb48d06ddc472cd252b8ceba32d |
-| Где запуск CI? | отсутствует | https://github.com/mfominov/docker-image-traceability/actions/runs/47293849235/attempts/1 |
+| Какой коммит рецепта? | отсутствует | a6ca231effecc952fbece1e5c7040ad484bb3335 |
+| Где запуск CI? | отсутствует | https://github.com/mfominov/docker-image-traceability/actions/runs/47294920191/attempts/1 |
 | Откуда приложение? | отсутствует | https://github.com/ex-devops-team/distroless |
 | Какой коммит приложения? | отсутствует | e6545cc306f4dc3ed03c69ec366a91931c8737b2 |
 | Кто распространяет образ? | отсутствует | mfominov |
 
 ## Идентичность образов
 
-- without-labels: `ghcr.io/mfominov/docker-image-traceability/without-labels@sha256:dd69410fb93bfd8656859d1c0c6b6329707baa209353a891a3bda0ed4cd95a4e`; config `sha256:eb749530902e006ec8c0486a19082c73dde6a7f5a0bfe92e46492406666c6c4f`
-- with-labels: `ghcr.io/mfominov/docker-image-traceability/with-labels@sha256:3db5364aa27344a2bc1c0f1e4079c8542c772d7bdc7dd6e3c637f453d7392649`; config `sha256:51644a8ad2164e3509749345d17d831ddf1d77042b44b29ed88b34061aeaf272`
+- without-labels: `ghcr.io/mfominov/docker-image-traceability/without-labels@sha256:2f8ec383fef86e0f2f76a04664e2a436a00d9d7fb681b8a1b78e0b9a3533dd19`; config `sha256:8be92d281366323f45a22de237132b1c0a14f9ef11b184b977ec38af62aca9c7`
+- with-labels: `ghcr.io/mfominov/docker-image-traceability/with-labels@sha256:e27424bbd1255954dd2ae92d3139c7aadf50429c5d74467e7082e2be9903c905`; config `sha256:430db34b3498784e8094ce503f67904134a1d87d6636cb4bd37ba0a5f32edce2`
 
 ## Вывод и границы
 
