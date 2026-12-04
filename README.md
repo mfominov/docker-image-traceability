@@ -7,7 +7,9 @@ Runtime — обычный `node:22.22.0-bookworm-slim`. Код приложен
 
 1. Два pipeline — [with-labels.yml](.github/workflows/with-labels.yml) и [without-labels.yml](.github/workflows/without-labels.yml) — собирают разные targets одного [Dockerfile](docker/Dockerfile).
 2. Каждый pipeline публикует образ в GHCR и скачивает его обратно.
-3. [scan.sh](scripts/scan.sh) запускает Syft, Grype и Trivy, затем выводит лейблы из полученных JSON через `cat | jq`.
+3. Общий workflow [_image.yml](.github/workflows/_image.yml) запускает Syft, Grype и Trivy, затем выводит лейблы из полученных JSON через `cat | jq`.
+
+Все Bash-команды находятся непосредственно в `run:` внутри Actions YAML; отдельных `.sh` файлов нет.
 
 Образы публикуются в `ghcr.io/mfominov/docker-image-traceability/{with-labels,without-labels}`.
 Тег — `run-<run_id>-<attempt>`; digest сохраняется в `reports/image.txt`.
