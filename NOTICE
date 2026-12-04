@@ -1,14 +1,14 @@
 docker-image-traceability
 Copyright 2026 Maksim Fominov
 
-The experiment downloads the unmodified Node.js example and its quality checks from:
+The app/ directory contains a copy of the Node.js example and its quality checks from:
 https://github.com/ex-devops-team/distroless
 Revision: e6545cc306f4dc3ed03c69ec366a91931c8737b2
 Path: apps/nodejs
 Upstream license: Apache License, Version 2.0.
 
 docker/Dockerfile.app is adapted from upstream Dockerfile.distroless-dynamic.
-Changes are identified in that file. Upstream LICENSE (and NOTICE if present)
+Changes are identified in that file. The Apache-2.0 LICENSE and this NOTICE
 are retained in the application-base build artifact. Application dependencies
 and container base layers retain their respective licenses.
 

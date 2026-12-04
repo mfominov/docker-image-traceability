@@ -12,11 +12,11 @@
 
 Полный текст для обсуждения и внедрения: [проблематика и обоснование](docs/problem-statement.md).
 
-Основа эксперимента — рекомендация [раздела 9.1 статьи о Dockerfile на Хабре](https://habr.com/ru/articles/1041784/). Приложение берётся из [ex-devops-team/distroless/apps/nodejs](https://github.com/ex-devops-team/distroless/tree/e6545cc306f4dc3ed03c69ec366a91931c8737b2/apps/nodejs). Это небольшой HTTP-сервис с `/health`, а не официальный Docker-образ `hello-world`.
+Основа эксперимента — рекомендация [раздела 9.1 статьи о Dockerfile на Хабре](https://habr.com/ru/articles/1041784/). Исходный пример взят из [ex-devops-team/distroless/apps/nodejs](https://github.com/ex-devops-team/distroless/tree/e6545cc306f4dc3ed03c69ec366a91931c8737b2/apps/nodejs). Весь код скопирован в [`app/`](app/): `server.js`, `package.json`, `package-lock.json`, ESLint-конфигурация и unit tests. CI собирает приложение из этого репозитория и не скачивает соседний репозиторий. Это небольшой HTTP-сервис с `/health`, а не официальный Docker-образ `hello-world`.
 
 ## Как устроен эксперимент
 
-1. `experiment.yml` получает upstream по зафиксированному commit SHA, запускает исходные ESLint и unit tests, один раз собирает distroless-приложение для `linux/amd64` и сохраняет Docker archive с контрольной суммой.
+1. `experiment.yml` использует локальный каталог `app/`, запускает ESLint и unit tests, один раз собирает distroless-приложение для `linux/amd64` и сохраняет Docker archive с контрольной суммой.
 2. Два отдельных reusable pipeline — `without-labels.yml` и `with-labels.yml` — получают один и тот же архив и переупаковывают его через разные targets общего Dockerfile.
 3. Каждый pipeline публикует свой образ в GHCR. Теги содержат `run_id` и `run_attempt`; последующие операции используют полученный registry digest.
 4. Образ скачивается из GHCR по digest. Из него сохраняются конфигурация, manifest и архив; запускается smoke-проверка `/health`.
@@ -114,7 +114,7 @@ OCI-ключи используются как image config labels (`Dockerfile 
 
 ## Воспроизводимость и ограничения
 
-Upstream закреплён на `e6545cc306f4dc3ed03c69ec366a91931c8737b2`. Node builder и distroless runtime разрешаются в digest один раз для общего base; эти ссылки сохраняются в `build-inputs.json`. Внутри одного A/B-прогона база идентична. Повторный запуск в другую дату может получить обновлённый distroless runtime и базы CVE: побитовая воспроизводимость между датами не заявляется.
+Код в `app/` скопирован из upstream revision `e6545cc306f4dc3ed03c69ec366a91931c8737b2`; эта ссылка нужна для атрибуции, загрузки upstream во время CI нет. Текущая версия исходников приложения определяется commit SHA этого репозитория. Контрольные суммы локальных файлов сохраняются в `application-sources-sha256.txt`. Node builder и distroless runtime разрешаются в digest один раз для общего base; эти ссылки сохраняются в `build-inputs.json`. Внутри одного A/B-прогона база идентична. Повторный запуск в другую дату может получить обновлённый distroless runtime и базы CVE: побитовая воспроизводимость между датами не заявляется.
 
 Syft `1.57.2`, Grype `0.122.1`, Trivy `0.77.0` закреплены по версиям; каждый job запускает сканеры по локальному image ID после pull и сохраняет digest контейнера инструмента. GitHub Actions закреплены на полных commit SHA.
 
@@ -142,4 +142,4 @@ yamllint -d '{extends: relaxed, rules: {line-length: disable}}' .github/workflow
 - [Trivy 0.77.0: labels как SBOM properties](https://github.com/aquasecurity/trivy/blob/v0.77.0/pkg/sbom/io/encode.go).
 - [Trivy 0.77.0: properties в SPDX annotations](https://github.com/aquasecurity/trivy/blob/v0.77.0/pkg/sbom/spdx/marshal.go).
 
-Код проекта распространяется по Apache-2.0. Исходные приложение и проверки загружаются без изменений из upstream; см. [NOTICE](NOTICE).
+Код проекта распространяется по Apache-2.0. Приложение и проверки включены в `app/` из указанной upstream-ревизии; см. [NOTICE](NOTICE).
