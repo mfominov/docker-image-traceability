@@ -7,11 +7,8 @@ Revision: e6545cc306f4dc3ed03c69ec366a91931c8737b2
 Path: apps/nodejs
 Upstream license: Apache License, Version 2.0.
 
-docker/Dockerfile.app is adapted from upstream Dockerfile.distroless-dynamic.
-The runtime now uses the standard Node.js Debian slim image.
-Changes are identified in that file. The Apache-2.0 LICENSE and this NOTICE
-are retained in the application-base build artifact. Application dependencies
-and container base layers retain their respective licenses.
+The experiment packages the bundled application on the standard Node.js Debian slim image.
+Application dependencies and container base layers retain their respective licenses.
 
 Reference article (linked, not reproduced):
 https://habr.com/ru/articles/1041784/ (section 9.1)

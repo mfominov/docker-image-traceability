@@ -1,3 +1,7 @@
 **
 !docker/
-!docker/**
+!docker/Dockerfile
+!app/
+!app/server.js
+!app/package.json
+!app/package-lock.json

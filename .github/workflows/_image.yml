@@ -1,0 +1,48 @@
+name: Build, push and show labels
+on:
+  workflow_call:
+    inputs:
+      variant:
+        required: true
+        type: string
+permissions:
+  contents: read
+  packages: write
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push
+        env:
+          VARIANT: ${{ inputs.variant }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/$VARIANT:run-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker build -f docker/Dockerfile --target "$VARIANT" \
+            --provenance=false --sbom=false \
+            --build-arg "SOURCE=https://github.com/$GITHUB_REPOSITORY" \
+            --build-arg "REVISION=$GITHUB_SHA" \
+            --build-arg "BUILD_URL=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            -t "$image" .
+          docker push "$image"
+          docker pull "$image"
+          mkdir -p reports
+          docker image inspect "$image" --format '{{index .RepoDigests 0}}' > reports/image.txt
+          docker save "$image" -o image.tar
+      - name: Generate reports and show labels with cat and jq
+        run: bash scripts/scan.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: reports-${{ inputs.variant }}
+          path: reports/
+          retention-days: 90
+          if-no-files-found: error

@@ -1,11 +1,13 @@
-name: Pipeline with labels
+name: with-labels
 on:
-  workflow_call:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
   packages: write
 jobs:
-  publish-and-scan:
-    uses: ./.github/workflows/_variant.yml
+  image:
+    uses: ./.github/workflows/_image.yml
     with:
       variant: with-labels
