@@ -81,6 +81,6 @@ BuildKit SBOM/provenance attestations отключены, чтобы показ�
 - [Docker: автоматическое формирование tags и labels в GitHub Actions](https://docs.docker.com/build/ci/github-actions/manage-tags-labels/).
 - [GitHub: связь контейнерного образа с репозиторием через source label](https://docs.github.com/en/packages/learn-github-packages/connecting-a-repository-to-a-package#connecting-a-repository-to-a-container-image-using-the-command-line).
 - [Поддержка метаданных в Syft, Grype и Trivy и проверенные прогоны](docs/problem-statement.md#основание-рекомендации).
-- [Хабр, раздел 9.1: metadata labels](https://habr.com/ru/articles/1041784/) — дополнительный практический материал.
+- [Хабр, раздел 9.1: metadata labels](https://habr.com/ru/articles/1041784/) — практический разбор.
 
-Лицензия — Apache-2.0. Атрибуция исходного примера — в [NOTICE](NOTICE).
+Лицензия — Apache-2.0.
