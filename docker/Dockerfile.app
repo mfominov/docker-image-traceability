@@ -1,7 +1,7 @@
 # Based on ex-devops-team/distroless apps/nodejs/Dockerfile.distroless-dynamic.
 # Modified: base references are supplied by digest; context is the pinned upstream app.
-ARG BUILDER_IMAGE
-ARG RUNTIME_IMAGE
+ARG BUILDER_IMAGE=node:22.22.0-bookworm
+ARG RUNTIME_IMAGE=gcr.io/distroless/nodejs22-debian12:nonroot
 FROM ${BUILDER_IMAGE} AS quality
 WORKDIR /app
 COPY package.json package-lock.json ./
