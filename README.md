@@ -11,8 +11,6 @@ Runtime — обычный `node:22.22.0-bookworm-slim`. Код приложен
 
 В общем workflow [_image.yml](.github/workflows/_image.yml) Syft и Grype используют источник `registry:`, Trivy — `--image-src remote`. Общего Docker archive и `docker save` нет. Сканерам передаётся Docker config после login в GHCR; локальный Docker socket им не подключается.
 
-Все Bash-команды находятся непосредственно в `run:` внутри Actions YAML; отдельных `.sh` файлов нет.
-
 Образы публикуются в `ghcr.io/mfominov/docker-image-traceability/{with-labels,without-labels}`.
 Тег — `run-<run_id>-<attempt>`; digest сохраняется в `reports/image.txt`.
 Обе сборки используют один исходный код и lock-файл; побитовое равенство независимо собранных слоёв не проверяется.
@@ -62,10 +60,15 @@ Grype генерирует vulnerability report, а Syft и Trivy в этом п
 ## Запуск
 
 Push в `main` запускает оба pipeline. Их также можно запускать отдельно через **Actions → Run workflow**.
-Используется стандартный `GITHUB_TOKEN` с правами `contents: read`, `packages: write`.
-Публичность GitHub-репозитория и публичность GHCR packages настраиваются отдельно.
 
-Версии: Syft 1.57.2, Grype 0.122.1, Trivy 0.77.0.
+## Инструменты
+
+| Инструмент | Версия |
+|---|---|
+| Syft | 1.57.2 |
+| Grype | 0.122.1 |
+| Trivy | 0.77.0 |
+
 BuildKit SBOM/provenance attestations отключены, чтобы показать именно image config labels.
 Лейблы помогают связать образ с исходниками и CI, но содержат утверждения сборщика и сами по себе не доказывают подлинность происхождения.
 
@@ -74,7 +77,6 @@ BuildKit SBOM/provenance attestations отключены, чтобы показ�
 ## Источники
 
 - [Хабр, раздел 9.1: metadata labels](https://habr.com/ru/articles/1041784/).
-- [Оригинальный Node.js-пример](https://github.com/ex-devops-team/distroless/tree/e6545cc306f4dc3ed03c69ec366a91931c8737b2/apps/nodejs) — код скопирован в `app/`, CI не скачивает соседний репозиторий.
 - [OCI image metadata keys](https://github.com/opencontainers/image-spec/blob/main/annotations.md).
 
 Лицензия — Apache-2.0. Атрибуция исходного примера — в [NOTICE](NOTICE).
