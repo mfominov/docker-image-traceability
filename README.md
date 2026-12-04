@@ -6,8 +6,10 @@ Runtime — обычный `node:22.22.0-bookworm-slim`. Код приложен
 ## Как работает
 
 1. Два pipeline — [with-labels.yml](.github/workflows/with-labels.yml) и [without-labels.yml](.github/workflows/without-labels.yml) — собирают разные targets одного [Dockerfile](docker/Dockerfile).
-2. Каждый pipeline публикует образ в GHCR и скачивает его обратно.
-3. Общий workflow [_image.yml](.github/workflows/_image.yml) запускает Syft, Grype и Trivy, затем выводит лейблы из полученных JSON через `cat | jq`.
+2. Отдельный шаг **Push image to GHCR** публикует образ и фиксирует его registry digest.
+3. Затем три отдельных шага запускают Syft, Grype и Trivy. Каждый инструмент сам скачивает образ из GHCR по одному и тому же digest и выводит лейблы из своего JSON через `cat | jq`.
+
+В общем workflow [_image.yml](.github/workflows/_image.yml) Syft и Grype используют источник `registry:`, Trivy — `--image-src remote`. Общего Docker archive и `docker save` нет. Сканерам передаётся Docker config после login в GHCR; локальный Docker socket им не подключается.
 
 Все Bash-команды находятся непосредственно в `run:` внутри Actions YAML; отдельных `.sh` файлов нет.
 
@@ -17,8 +19,13 @@ Runtime — обычный `node:22.22.0-bookworm-slim`. Код приложен
 
 ## Где смотреть
 
-В GitHub Actions открыть нужный pipeline и шаг **Generate reports and show labels with cat and jq**.
-В журнале будут три блока: **Syft SBOM**, **Grype report**, **Trivy SBOM**.
+В GitHub Actions открыть нужный pipeline. После **Build image** и **Push image to GHCR** идут отдельные шаги:
+
+- **Syft - pull from GHCR and show labels**;
+- **Grype - pull from GHCR and show labels**;
+- **Trivy - pull from GHCR and show labels**.
+
+Каждый шаг содержит вызов инструмента для удалённого образа и `cat | jq` по его отчёту.
 Сырые файлы доступны в artifact `reports-with-labels` или `reports-without-labels`.
 
 Те же команды после скачивания artifact:

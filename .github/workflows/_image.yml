@@ -21,7 +21,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push
+      - name: Build image
         env:
           VARIANT: ${{ inputs.variant }}
         run: |
@@ -32,34 +32,34 @@ jobs:
             --build-arg "REVISION=$GITHUB_SHA" \
             --build-arg "BUILD_URL=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             -t "$image" .
-          docker push "$image"
-          docker pull "$image"
-          mkdir -p reports
-          docker image inspect "$image" --format '{{index .RepoDigests 0}}' > reports/image.txt
-          docker save "$image" -o image.tar
-      - name: Generate reports and show labels with cat and jq
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Push image to GHCR
         run: |
-          set -euo pipefail
+          docker push "$IMAGE"
+          image_ref=$(docker image inspect "$IMAGE" --format '{{index .RepoDigests 0}}')
+          echo "IMAGE_REF=$image_ref" >> "$GITHUB_ENV"
           mkdir -p reports
-
-          docker run --rm -v "$PWD:/work:ro" anchore/syft:v1.57.2 \
-            scan docker-archive:/work/image.tar -o syft-json > reports/syft.sbom.json
-          echo "::group::Syft SBOM — image labels"
+          printf '%s\n' "$image_ref" > reports/image.txt
+      - name: Syft - pull from GHCR and show labels
+        run: |
+          docker run --rm \
+            -v "${DOCKER_CONFIG:-$HOME/.docker}:/docker:ro" -e DOCKER_CONFIG=/docker \
+            anchore/syft:v1.57.2 scan "registry:$IMAGE_REF" -o syft-json > reports/syft.sbom.json
           cat reports/syft.sbom.json | jq '.source.metadata.labels // {}'
-          echo "::endgroup::"
-
-          docker run --rm -v "$PWD:/work:ro" anchore/grype:v0.122.1 \
-            docker-archive:/work/image.tar -o json > reports/grype.json
-          echo "::group::Grype report — image labels"
+      - name: Grype - pull from GHCR and show labels
+        run: |
+          docker run --rm \
+            -v "${DOCKER_CONFIG:-$HOME/.docker}:/docker:ro" -e DOCKER_CONFIG=/docker \
+            anchore/grype:v0.122.1 "registry:$IMAGE_REF" -o json > reports/grype.json
           cat reports/grype.json | jq '.source.target.labels // {}'
-          echo "::endgroup::"
-
-          docker run --rm -v "$PWD:/work:ro" aquasec/trivy:0.77.0 image \
-            --input /work/image.tar --format cyclonedx > reports/trivy.sbom.json
-          echo "::group::Trivy SBOM — image labels"
+      - name: Trivy - pull from GHCR and show labels
+        run: |
+          docker run --rm \
+            -v "${DOCKER_CONFIG:-$HOME/.docker}:/docker:ro" -e DOCKER_CONFIG=/docker \
+            aquasec/trivy:0.77.0 image --image-src remote "$IMAGE_REF" \
+            --format cyclonedx > reports/trivy.sbom.json
           cat reports/trivy.sbom.json | jq '[.metadata.component.properties[]? |
             select(.name | startswith("aquasecurity:trivy:Labels:"))]'
-          echo "::endgroup::"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
