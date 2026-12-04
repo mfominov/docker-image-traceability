@@ -76,7 +76,11 @@ BuildKit SBOM/provenance attestations отключены, чтобы показ�
 
 ## Источники
 
-- [Хабр, раздел 9.1: metadata labels](https://habr.com/ru/articles/1041784/).
-- [OCI image metadata keys](https://github.com/opencontainers/image-spec/blob/main/annotations.md).
+- [OCI Image Specification 1.1.1: конфигурация образа](https://github.com/opencontainers/image-spec/blob/v1.1.1/config.md#example) и [стандартные ключи метаданных](https://github.com/opencontainers/image-spec/blob/v1.1.1/annotations.md#pre-defined-annotation-keys).
+- [Dockerfile reference: LABEL](https://docs.docker.com/reference/dockerfile/#label).
+- [Docker: автоматическое формирование tags и labels в GitHub Actions](https://docs.docker.com/build/ci/github-actions/manage-tags-labels/).
+- [GitHub: связь контейнерного образа с репозиторием через source label](https://docs.github.com/en/packages/learn-github-packages/connecting-a-repository-to-a-package#connecting-a-repository-to-a-container-image-using-the-command-line).
+- [Поддержка метаданных в Syft, Grype и Trivy и проверенные прогоны](docs/problem-statement.md#основание-рекомендации).
+- [Хабр, раздел 9.1: metadata labels](https://habr.com/ru/articles/1041784/) — дополнительный практический материал.
 
 Лицензия — Apache-2.0. Атрибуция исходного примера — в [NOTICE](NOTICE).
